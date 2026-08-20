@@ -1,0 +1,627 @@
+
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清一色萬子叫胡訓練營</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        body {
+            font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+            background-color: #f0f4f8;
+            color: var(--dark);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            display: none; 
+        }
+        #login-screen {
+            display: block; 
+        }
+        h1 {
+            color: var(--dark);
+            margin-top: 0;
+        }
+        
+        .login-box { margin: 40px 0; }
+        .login-input {
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            width: 60%;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .login-input:focus { border-color: var(--secondary); outline: none; }
+        .error-msg {
+            color: var(--danger);
+            font-weight: bold;
+            min-height: 24px;
+            margin-bottom: 15px;
+        }
+
+        .settings-bar {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        select {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+            cursor: pointer;
+        }
+        select:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 16px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-shuffle { background: #9b59b6; }
+        .btn-shuffle:hover { background: #8e44ad; transform: scale(1.05); }
+        .btn-reset { background: var(--danger); }
+        .btn-reset:hover { background: #c0392b; transform: scale(1.05); }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            background: #fff;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 10px 15px;
+        }
+        .score { color: var(--secondary); }
+        .round { color: var(--primary); }
+        .timer { 
+            color: var(--danger); 
+            background: #fdf2f2;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .tiles-display-area {
+            background: #f9fbfd;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px dashed #bdc3c7;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .tiles-container {
+            font-size: 65px;
+            line-height: 1.1;
+            letter-spacing: 2px;
+            color: #c0392b;
+        }
+        .tiles-text {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .ans-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .btn-ans {
+            padding: 15px 0;
+            font-size: 20px;
+            background: white;
+            color: var(--dark);
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        .btn-ans:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+        .btn-ans.selected {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        .btn-ans:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .action-area { min-height: 60px; }
+        .btn-main {
+            padding: 15px 40px;
+            font-size: 20px;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+        .btn-main:hover { opacity: 0.9; }
+        .btn-submit { background: var(--primary); }
+        .btn-next { background: #f39c12; display: none; }
+        .btn-restart { background: var(--secondary); }
+        .btn-login { background: var(--secondary); margin-top: 10px; }
+        
+        .message-area {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 33px;
+        }
+        .correct-text { color: var(--primary); }
+        .wrong-text { color: var(--danger); }
+        
+        .trophy {
+            font-size: 100px;
+            margin: 20px 0;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-15px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="login-screen">
+    <h1>🀄 雀神密室</h1>
+    <p style="font-size: 18px; color: #7f8c8d;">請輸入通關密碼以進入「清一色萬子叫胡訓練營」</p>
+    
+    <div class="login-box">
+        <input type="password" id="password-input" class="login-input" placeholder="輸入密碼..." onkeypress="handleLoginKeyPress(event)">
+        <div id="login-error" class="error-msg"></div>
+        <button class="btn-main btn-login" onclick="checkPassword()">🔓 進入遊戲</button>
+    </div>
+</div>
+
+<div class="container" id="game-screen">
+    <h1>🀄 清一色萬子叫胡訓練營</h1>
+    
+    <div class="settings-bar">
+        <label for="tile-count"><strong>難度：</strong></label>
+        <select id="tile-count">
+            <option value="4" selected>4 隻 (入門級)</option>
+            <option value="7">7 隻 (中級)</option>
+            <option value="10">10 隻 (高級)</option>
+            <option value="13">13 隻 (大師級)</option>
+        </select>
+        <div id="difficulty-hint" style="font-size: 13px; color: #e67e22; font-weight: bold; margin: 0 10px;">(作答後將鎖定難度)</div>
+        <button class="btn-small btn-shuffle" onclick="shuffleTiles()" title="重新洗牌並抽新牌">🔄 洗牌</button>
+        <button class="btn-small btn-reset" onclick="resetGame()" title="清除進度，重新開始">🔁 重置</button>
+    </div>
+
+    <div class="status-bar">
+        <div class="round">回合: <span id="round-text">1 / 10</span></div>
+        <div class="timer">🕒 <span id="timer-text">60</span>s</div>
+        <div class="score">分數: <span id="score-text">0</span></div>
+    </div>
+
+    <div class="tiles-display-area">
+        <div style="font-size: 14px; color: #95a5a6; margin-bottom: 5px;">隨機抽出的牌面：</div>
+        <div class="tiles-container" id="tiles-display"></div>
+        <div class="tiles-text" id="tiles-text-display"></div>
+    </div>
+
+    <div class="message-area" id="message-display"></div>
+
+    <div class="ans-buttons" id="ans-buttons">
+        <button class="btn-ans" data-val="1">1 萬</button>
+        <button class="btn-ans" data-val="2">2 萬</button>
+        <button class="btn-ans" data-val="3">3 萬</button>
+        <button class="btn-ans" data-val="4">4 萬</button>
+        <button class="btn-ans" data-val="5">5 萬</button>
+        <button class="btn-ans" data-val="6">6 萬</button>
+        <button class="btn-ans" data-val="7">7 萬</button>
+        <button class="btn-ans" data-val="8">8 萬</button>
+        <button class="btn-ans" data-val="9">9 萬</button>
+    </div>
+
+    <div class="action-area">
+        <button class="btn-main btn-submit" id="btn-submit" onclick="submitAnswer()">確認答案</button>
+        <button class="btn-main btn-next" id="btn-next" onclick="nextRound()">下一局 ➡️</button>
+    </div>
+</div>
+
+<div class="container" id="game-over-screen">
+    <h1>一局遊戲結束 (10 次挑戰)</h1>
+    <div id="trophy-container"></div>
+    <h2 id="final-score-text">總得分: 0 / 10</h2>
+    <p id="final-message" style="font-size: 24px; margin-bottom: 30px;"></p>
+    <button class="btn-main btn-restart" onclick="startGame()">再玩一局 🔄</button>
+</div>
+
+<script>
+    const MAHJONG_UNICODE = ['', '🀇','🀈','🀉','🀊','🀋','🀌','🀍','🀎','🀏'];
+    const MAHJONG_TEXT = ['', '一萬','二萬','三萬','四萬','五萬','六萬','七萬','八萬','九萬'];
+    
+    const GAME_PASSWORD = "8888"; 
+    
+    let currentRound = 1;
+    let score = 0;
+    let currentWaits = [];
+    let selectedAnswers = new Set();
+    const TOTAL_ROUNDS = 10;
+    
+    let countdownTimer = null;
+    let timeLeft = 60;
+
+    function checkPassword() {
+        const input = document.getElementById('password-input').value;
+        const errorMsg = document.getElementById('login-error');
+        
+        if (input === GAME_PASSWORD) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            startGame();
+        } else {
+            errorMsg.innerText = "❌ 密碼錯誤，請重新輸入！";
+            document.getElementById('password-input').value = "";
+        }
+    }
+    
+    function handleLoginKeyPress(event) {
+        if (event.key === "Enter") {
+            checkPassword();
+        }
+    }
+
+    function checkGroups(counts) {
+        function helper(c, idx) {
+            if (idx > 9) return true;
+            if (c[idx] === 0) return helper(c, idx + 1);
+
+            if (c[idx] >= 3) {
+                c[idx] -= 3;
+                if (helper(c, idx)) return true;
+                c[idx] += 3;
+            }
+            if (idx <= 7 && c[idx] > 0 && c[idx+1] > 0 && c[idx+2] > 0) {
+                c[idx]--; c[idx+1]--; c[idx+2]--;
+                if (helper(c, idx)) return true;
+                c[idx]++; c[idx+1]++; c[idx+2]++;
+            }
+            return false;
+        }
+        return helper([...counts], 1);
+    }
+
+    function isWinning(hand) {
+        let counts = new Array(10).fill(0);
+        for (let t of hand) counts[t]++;
+        for (let i = 1; i <= 9; i++) {
+            if (counts[i] >= 2) {
+                counts[i] -= 2;
+                if (checkGroups(counts)) return true;
+                counts[i] += 2;
+            }
+        }
+        return false;
+    }
+
+    function calculateWaits(hand) {
+        let waits = [];
+        for (let i = 1; i <= 9; i++) {
+            let count = hand.filter(x => x === i).length;
+            if (count < 4) {
+                let testHand = [...hand, i].sort((a,b) => a - b);
+                if (isWinning(testHand)) {
+                    waits.push(i);
+                }
+            }
+        }
+        return waits;
+    }
+
+    function generateHand(tileCount) {
+        let valid = false;
+        let finalHand = [];
+        let waits = [];
+
+        while (!valid) {
+            let counts = new Array(10).fill(0);
+            let pair = Math.floor(Math.random() * 9) + 1;
+            counts[pair] += 2;
+
+            let groups = (tileCount + 1 - 2) / 3; 
+            for (let i = 0; i < groups; i++) {
+                if (Math.random() < 0.5) {
+                    let p = Math.floor(Math.random() * 9) + 1;
+                    counts[p] += 3;
+                } else {
+                    let c = Math.floor(Math.random() * 7) + 1;
+                    counts[c]++; counts[c+1]++; counts[c+2]++;
+                }
+            }
+
+            let maxCount = Math.max(...counts);
+            if (maxCount <= 4) {
+                let tempHand = [];
+                for (let i = 1; i <= 9; i++) {
+                    for (let k = 0; k < counts[i]; k++) {
+                        tempHand.push(i);
+                    }
+                }
+                let removeIdx = Math.floor(Math.random() * tempHand.length);
+                tempHand.splice(removeIdx, 1);
+                tempHand.sort((a, b) => a - b);
+
+                waits = calculateWaits(tempHand);
+                if (waits.length > 0) {
+                    valid = true;
+                    finalHand = tempHand;
+                }
+            }
+        }
+        return { hand: finalHand, waits: waits };
+    }
+
+    const tilesDisplay = document.getElementById('tiles-display');
+    const tilesTextDisplay = document.getElementById('tiles-text-display');
+    const msgDisplay = document.getElementById('message-display');
+    const ansButtons = document.querySelectorAll('.btn-ans');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnNext = document.getElementById('btn-next');
+    const difficultySelect = document.getElementById('tile-count');
+    const difficultyHint = document.getElementById('difficulty-hint');
+
+    difficultySelect.addEventListener('change', () => {
+        if (btnNext.style.display === 'none') {
+            setupNextRound();
+        }
+    });
+
+    ansButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = parseInt(btn.getAttribute('data-val'));
+            if (selectedAnswers.has(val)) {
+                selectedAnswers.delete(val);
+                btn.classList.remove('selected');
+            } else {
+                selectedAnswers.add(val);
+                btn.classList.add('selected');
+            }
+        });
+    });
+
+    function setButtonsDisabled(disabled) {
+        ansButtons.forEach(btn => btn.disabled = disabled);
+    }
+
+    function renderHand() {
+        const numTiles = parseInt(difficultySelect.value);
+        const generated = generateHand(numTiles);
+        currentWaits = generated.waits;
+        
+        let htmlUnicode = '';
+        let htmlText = [];
+        for(let tile of generated.hand) {
+            htmlUnicode += MAHJONG_UNICODE[tile];
+            htmlText.push(MAHJONG_TEXT[tile]);
+        }
+        tilesDisplay.innerHTML = htmlUnicode;
+        tilesTextDisplay.innerText = htmlText.join(' ');
+    }
+
+    function startTimer() {
+        clearInterval(countdownTimer);
+        timeLeft = 60;
+        document.getElementById('timer-text').innerText = timeLeft;
+        document.getElementById('timer-text').style.color = "";
+
+        countdownTimer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-text').innerText = timeLeft;
+            
+            if (timeLeft <= 10) {
+                document.getElementById('timer-text').style.color = "#c0392b";
+            }
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdownTimer);
+                handleTimeout();
+            }
+        }, 1000);
+    }
+
+    function lockDifficulty() {
+        difficultySelect.disabled = true;
+        difficultyHint.innerText = "(🔒 需完成 10 次才可轉難度)";
+        difficultyHint.style.color = "#c0392b";
+    }
+
+    function unlockDifficulty() {
+        difficultySelect.disabled = false;
+        difficultyHint.innerText = "(作答後將鎖定難度)";
+        difficultyHint.style.color = "#e67e22";
+    }
+
+    function handleTimeout() {
+        setButtonsDisabled(true);
+        btnSubmit.style.display = 'none';
+        btnNext.style.display = 'inline-block';
+        
+        // 超時也算作答了一次，鎖定難度
+        lockDifficulty();
+        
+        score--; 
+        const correctAns = [...currentWaits].sort((a, b) => a - b);
+        const correctStr = correctAns.map(n => n + '萬').join('、');
+        msgDisplay.innerHTML = `<span class="wrong-text">⏰ 時間到！扣 1 分。正確答案：${correctStr}</span>`;
+        
+        updateStatus();
+        
+        if (currentRound >= TOTAL_ROUNDS) {
+            btnNext.innerText = "查看成績 🏆";
+        } else {
+            btnNext.innerText = "下一局 ➡️";
+        }
+    }
+
+    function startGame() {
+        currentRound = 1;
+        score = 0;
+        document.getElementById('game-over-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        
+        // 遊戲開始時解鎖難度選擇
+        unlockDifficulty();
+        
+        updateStatus();
+        setupNextRound();
+    }
+
+    function setupNextRound() {
+        selectedAnswers.clear();
+        ansButtons.forEach(btn => btn.classList.remove('selected'));
+        setButtonsDisabled(false);
+        msgDisplay.innerHTML = '';
+        btnSubmit.style.display = 'inline-block';
+        btnNext.style.display = 'none';
+        
+        renderHand();
+        startTimer(); 
+    }
+
+    function shuffleTiles() {
+        setupNextRound(); 
+        tilesDisplay.style.opacity = '0.5';
+        setTimeout(() => {
+            tilesDisplay.style.opacity = '1';
+        }, 150);
+    }
+
+    function resetGame() {
+        if (confirm("確定要重新開始嗎？這會清除目前的得分與回合進度，並允許重新選擇難度。")) {
+            startGame();
+        }
+    }
+
+    function submitAnswer() {
+        if (selectedAnswers.size === 0) {
+            alert("請至少選擇一隻牌！");
+            return;
+        }
+
+        clearInterval(countdownTimer); 
+        
+        // 只要提交了答案，就鎖定難度直到10局結束或重新開始
+        lockDifficulty();
+
+        const userAns = Array.from(selectedAnswers).sort((a, b) => a - b);
+        const correctAns = [...currentWaits].sort((a, b) => a - b);
+        
+        const isCorrect = JSON.stringify(userAns) === JSON.stringify(correctAns);
+
+        setButtonsDisabled(true);
+        btnSubmit.style.display = 'none';
+        btnNext.style.display = 'inline-block';
+
+        if (isCorrect) {
+            score++;
+            msgDisplay.innerHTML = `<span class="correct-text">✅ 答對了！</span>`;
+        } else {
+            score--;
+            const correctStr = correctAns.map(n => n + '萬').join('、');
+            msgDisplay.innerHTML = `<span class="wrong-text">❌ 答錯了！正確叫：${correctStr}</span>`;
+        }
+        
+        updateStatus();
+
+        if (currentRound >= TOTAL_ROUNDS) {
+            btnNext.innerText = "查看成績 🏆";
+        } else {
+            btnNext.innerText = "下一局 ➡️";
+        }
+    }
+
+    function nextRound() {
+        if (currentRound >= TOTAL_ROUNDS) {
+            showGameOver();
+        } else {
+            currentRound++;
+            updateStatus();
+            setupNextRound();
+        }
+    }
+
+    function updateStatus() {
+        document.getElementById('round-text').innerText = `${currentRound} / ${TOTAL_ROUNDS}`;
+        document.getElementById('score-text').innerText = score;
+    }
+
+    function showGameOver() {
+        clearInterval(countdownTimer); 
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('game-over-screen').style.display = 'block';
+        
+        document.getElementById('final-score-text').innerText = `總得分: ${score} / ${TOTAL_ROUNDS}`;
+        
+        const trophyContainer = document.getElementById('trophy-container');
+        const msg = document.getElementById('final-message');
+        
+        if (score === 10) {
+            trophyContainer.innerHTML = '<div class="trophy">🏆</div>';
+            msg.innerHTML = "<strong>恭喜你，你已達標冠軍！</strong>";
+            msg.style.color = "#f39c12";
+        } else {
+            trophyContainer.innerHTML = '';
+            msg.innerHTML = "<strong>繼續努力下次再來 💪</strong>";
+            msg.style.color = "#2c3e50";
+        }
+    }
+
+</script>
+
+</body>
+</html>
